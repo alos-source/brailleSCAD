@@ -4,6 +4,7 @@ ProjectName: brailleSCAD
 GenerateDocs: Files, TOC, Index, CheatSheet, Sidebar
 UsePNGAnimations: Yes
 IgnoreFiles:
+  en-us-g1.scad
   en-us-g2.scad
 PrioritizeFiles:
   braille.scad

@@ -21,15 +21,15 @@ OpenSCAD code.
 
 ## Documentation
 
-You can find the braileSCAD library documentation at
+You can find the brailleSCAD library documentation at
 [https://github.com/BelfrySCAD/brailleSCAD/wiki/TOC](https://github.com/BelfrySCAD/brailleSCAD/wiki/TOC)
 
 ## Installation
 
-1. Download the .zip or .tar.gz release file for this library.  Currently you should be able to find this at https://github.com/BelfrySCAD/brailleSCAD/archive/refs/heads/master.zip
-2. Unpack it. Make sure that you unpack the whole file structure. Some zipfile unpackers call this option "Use folder names". It should create either a `braileSCAD-master` directory with the library files within it.  
-3. Rename the unpacked main directory to `braileSCAD`.
-4. Move the `braileSCAD` directory into the apropriate OpenSCAD library directory.  The library directory may be on the list below, but for SNAP or other prepackaged installations, it is probably somewhere else.  To find it, run OpenSCAD and select Help&rarr;Library Info, and look for the entry that says "User Library Path".  This is your default library directory.  You may choose to change it to something more convenient by setting the environment variable OPENSCADPATH.  Using this variable also means that all versions of OpenSCAD you install will look for libraries in the same location.  
+1. Download the .zip or .tar.gz release file for this library.  Currently you should be able to find this at https://github.com/BelfrySCAD/brailleSCAD/archive/refs/heads/main.zip
+2. Unpack it. Make sure that you unpack the whole file structure. Some zipfile unpackers call this option "Use folder names". It should create a `brailleSCAD-main` directory with the library files within it.  
+3. Rename the unpacked main directory to `brailleSCAD`.
+4. Move the `brailleSCAD` directory into the appropriate OpenSCAD library directory.  The library directory may be on the list below, but for SNAP or other prepackaged installations, it is probably somewhere else.  To find it, run OpenSCAD and select Help&rarr;Library Info, and look for the entry that says "User Library Path".  This is your default library directory.  You may choose to change it to something more convenient by setting the environment variable OPENSCADPATH.  Using this variable also means that all versions of OpenSCAD you install will look for libraries in the same location.  
     - Windows: `My Documents\OpenSCAD\libraries\`
     - Linux: `$HOME/.local/share/OpenSCAD/libraries/`
     - Mac OS X: `$HOME/Documents/OpenSCAD/libraries/`

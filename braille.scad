@@ -109,10 +109,10 @@ module _braille_dot(radius,height,style)
 //   that list the dots of each character.  These numbers are the standard numerical
 //   representation for braille, where 1 represents the top left dot, 3 the bottom left dot, 4 the top right dot and
 //   6 the bottom right dot.  If `method` is "unicode" then the input must be a unicode text string where each character
-//   is either a space or a 6-dot braille unicode character from U+2800 to U+283F.  Finally, `method` can be "un-en-g2",
-//   in which case `text` should be an English language text string, which will be transcribed into contracted
-//   English US grade 2 braille (EBAE).  Note that the en-us-g2.scad transcription table must be included *before*
-//   braille.scad for the library to work. 
+//   is either a space or a 6-dot braille unicode character from U+2800 to U+283F.  Finally, `method` can be "en-us-g2"
+//   (or "en-us-g1" if `en-us-g1.scad` is included), in which case `text` should be an English language text string,
+//   which will be transcribed into English US braille (EBAE).  Note that the transcription table (`en-us-g2.scad` or
+//   `en-us-g1.scad`) must be included *before* braille.scad for the library to work. 
 //   .
 //   At the moment, three styles of braille dot output are supported.  The goal is to identify the best one(s) and remove the rest,
 //   so available styles may change.  
@@ -125,7 +125,7 @@ module _braille_dot(radius,height,style)
 //   text = input text to display, either English language text, unicode text, or a list of numerical dot values depending on `method`.
 //   ---
 //   size = size of braille output, either "small" or "large".  Default: "small"
-//   method = method for braille display, one of "en-us-g2", "unicode", or "dots".  Default: "en-us-g2"
+//   method = method for braille display, one of "en-us-g2", "en-us-g1", "unicode", or "dots".  Default: "en-us-g2"
 //   style = style for braille dots.  Default: "sphere".
 //   anchor = Translate so anchor point is at the origin (0,0,0).  Default: `CENTER`
 //   spin = Rotate this many degrees around the Z axis after anchor.  Default: 0
@@ -158,9 +158,9 @@ module _braille_dot(radius,height,style)
 module braille(text,method="en-us-g2",size="small",style="sphere",anchor,orient,spin)
 {
   legal_styles = ["cyl","cone","sphere"];
-  legal_methods = ["dots", "en-us-g2", "unicode"];
+  legal_methods = ["dots", "en-us-g1", "en-us-g2", "unicode"];
   dummy0 = assert(in_list(method, legal_methods), str("method must be one of ",legal_methods))
-           assert(in_list(style,legal_styles), str(style,"style must be one of ",legal_styles));
+           assert(in_list(style,legal_styles), str("style \"",style,"\" must be one of ",legal_styles));
   braille = method=="dots" ? text
           : method=="unicode" ? braille_unicode(text)
           : braille_transcribe(text);
@@ -306,8 +306,7 @@ function _br_isdigit(ch) = _br_isclass(_br_litdigit,ch);
 // decpoint "matches when char precedes digit"  but if litdigit takes priority it will never match
 
 function _br_punctuation_scan(text, ind, dir) =
-    dir==1 && ind==0 ? false
-  : dir==-1 && ind==len(text) ? false
+    ind < 0 || ind >= len(text) ? false
   : _br_iswhite(text[ind]) ? false
   : _br_isletter(text[ind]) || _br_isdigit(text[ind]) ? true
   : _br_punctuation_scan(text, ind+dir, dir);
@@ -344,13 +343,13 @@ function _find_table_match(table, text, ind, tabind=0) =
    || (opcode=="sufword" && wordStart && (wordEnd || letterEnd))
    || (opcode=="postpunc" && !letterEnd && _br_punctuation_scan(text, ind-1, -1))
    || (opcode=="prepunc" && !letterStart && _br_punctuation_scan(text, ind, 1))
-   || (opcode=="syllable")                        // This doesn't actually work
+   || (opcode=="syllable")
   ? let(
-        dots = table[tabind][2]=="=" ? [for(ch=pattern) each _braille_dots(ch)] : table[tabind][2]
+        dots = is_undef(table[tabind][2]) || table[tabind][2]=="=" ? [for(ch=pattern) each _braille_dots(ch)] : table[tabind][2]
     )
     [dots,len(pattern),false]
   : opcode=="contraction" && wordStart && wordEnd ? [[letter_sign, for(ch=pattern) each _braille_dots(ch)],len(pattern),false]
-  : opcode=="joinword" && wordStart && _br_iswhite(nextchar) && (_br_isletter(nextnextchar) || isLitdigit(nextnextchar))
+  : opcode=="joinword" && wordStart && _br_iswhite(nextchar) && (_br_isletter(nextnextchar) || _br_isdigit(nextnextchar))
      ?  [table[tabind][2],len(pattern)+1,false]
   : opcode=="largesign" ? [table[tabind][2], len(pattern), wordStart && _br_iswhite(nextchar)]
   : opcode=="repeated" ? [table[tabind][2], _br_repeat_length(text,ind,pattern), false]
@@ -369,10 +368,10 @@ function _br_repeat_length(text, ind, pattern, totLen=0) =
 // Usage:
 //   braille_dots = braille_transcribe(text);
 // Description:
-//   Transcribes a single line of English text into contracted English US grade 2 braille (EBAE: Englishi Braile: American Edition).
+//   Transcribes a single line of English text into contracted English US grade 2 braille (EBAE: English Braille: American Edition).
 //   The output is a list of numbers
 //   specifying braille dots in the usual notation, where the digits 1-6 correspond to the dots in each braille character. 
-//   Any unicode braille characters encountered in the in put are also translated to dots. 
+//   Any unicode braille characters encountered in the input are also translated to dots. 
 // Example:
 //   echo(braille_transcribe("This is a test."));  // Returns  [6, 1456, 0, 24, 234, 0, 1, 0, 2345, 15, 34, 256]
 

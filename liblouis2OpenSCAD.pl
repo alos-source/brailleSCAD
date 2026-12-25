@@ -46,7 +46,7 @@ sub processRulesFile
 			}
 
 		# Opcodes that take 1 parm.
-		elsif (m/^(numsign|letsign|noletsignafter|capsletter|capsword|endcapsword|emphclass|begcomp|endcomp|compbrl|contraction|begcapsword|multind|syllable)\s+(\S+)\s*(\.*)/)
+		elsif (m/^(numsign|letsign|noletsignafter|capsletter|capsword|endcapsword|emphclass|begcomp|endcomp|compbrl|contraction|begcapsword|multind)\s+(\S+)\s*(.*)/)
 			{
 			my @rule = ($1, $2, $3);
 			push (@rules, \@rule);
@@ -54,7 +54,7 @@ sub processRulesFile
 			}
 
 		# Opcodes that take 2 parms.
-		elsif (m/^(lowercase|digit|space|sign|punctuation|math|uppercase|begemphphrase|lenemphphrase|begemphword|endemphword|begemph|endemph|litdigit|prepunc|word|postpunc|begnum|midnum|decpoint|hyphen|always|endword|endnum|repeated|largesign|sufword|begword|midendword|midword|lowword|joinword|prfword|partword)\s+(\S+)\s+(\S+)\s*(.*)/)
+		elsif (m/^(lowercase|digit|space|sign|punctuation|math|uppercase|begemphphrase|lenemphphrase|begemphword|endemphword|begemph|endemph|litdigit|prepunc|word|postpunc|begnum|midnum|decpoint|hyphen|always|endword|endnum|repeated|largesign|sufword|begword|midendword|midword|lowword|joinword|prfword|partword|syllable)\s+(\S+)\s+(\S+)\s*(.*)/)
 			{
 			my @rule = ($1, $2, $3, $4);
 			push (@rules, \@rule);

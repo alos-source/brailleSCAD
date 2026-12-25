@@ -1,5 +1,3 @@
-LIBLOUS = /usr/share/lib/liblous/tables
-
 LIBLOUIS = /usr/share/liblouis/tables
 
 CONVERT = ./liblouis2OpenSCAD.pl
