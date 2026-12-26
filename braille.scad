@@ -89,7 +89,7 @@ module _braille_dot(radius,height,style)
   if (style=="cone"){
     or = radius*1.1;
     ir = or - height;
-    down(.01)cyl(r1=or,r2=ir,h=height,chamfer2=.08,chamfang2=40,anchor=BOT);
+    down(.01)cyl(r1=or,r2=ir,h=height,chamfer2=min(.08, ir*0.8),chamfang2=40,anchor=BOT);
   }
   if (style=="cyl")
     down(.01)cyl(r=radius, h=height, rounding2=.2,anchor=BOT);

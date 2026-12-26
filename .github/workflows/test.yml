@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install OpenSCAD, Perl, and liblouis
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openscad perl liblouis-bin liblouis-data
+
+      - name: Install BOSL2
+        run: |
+          mkdir -p "$HOME/.local/share/OpenSCAD/libraries"
+          git clone --depth 1 https://github.com/BelfrySCAD/BOSL2.git \
+            "$HOME/.local/share/OpenSCAD/libraries/BOSL2"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run pytest suite
+        run: uv run pytest -v
