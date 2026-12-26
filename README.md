@@ -32,19 +32,19 @@ include <brailleSCAD/braille.scad>
 braille("Hello World!", method="en-us-g2", $fn=24);
 ```
 
-German Grade 1 (*Deutsche Vollschrift* — omits capitalization markers by default for compact signage; pass `use_caps=true` to include them):
+German Grade 1 (*Deutsche Vollschrift* — omits capitalization markers by default for compact signage; pass `use_caps=true` to include them, and `size="marburg"` for DIN 32976 / Marburg Medium dimensions):
 
 ```openscad
 include <BOSL2/std.scad>
 include <brailleSCAD/de-g1.scad>
 include <brailleSCAD/braille.scad>
 
-braille("Hallo Welt!", method="de-g1", $fn=24);
+braille("Hallo Welt!", method="de-g1", size="marburg", dot_height=0.6, max_chars=24, $fn=24);
 ```
 
 Ready-to-open examples are located in `examples/`:
-- `examples/hello_world_sign.scad` (English Grade 2 sign)
-- `examples/hallo_welt_schild.scad` (German Grade 1 / Deutsche Vollschrift sign)
+- `examples/hello_world_sign.scad` (English Grade 2 sign with auto-sizing, tactile orientation notch, optional parallel Latin text, and keychain/mounting options)
+- `examples/hallo_welt_schild.scad` (German Grade 1 / Marburg Medium sign with Lesekerbe, optional parallel Latin text, and keychain/mounting options)
 - `examples/chained_rows.scad` (Multi-line vertical sign with `cone` dots for FDM printing)
 - `examples/unicode_and_dots.scad` (Unicode Braille and raw numeric dot patterns)
 
@@ -75,22 +75,16 @@ The repository includes an automated `pytest` suite managed via `uv` that verifi
 uv run pytest -v
 ```
 
-Visual test cases for each language (`de-g1`, `en-us-g2`, `en-us-g1`) are defined in `tests/visual_cases.json` and save their verification PNGs in `test_output/<language>/`. To also export ready-to-print `.stl` plaques into `test_output/<language>/`, run:
+Visual test cases for each language (`de-g1`, `en-us-g2`, `en-us-g1`) are defined in `tests/visual_cases.json` and save their verification PNGs in `test_output/<language>/`. To also export ready-to-print `.stl` plaques (with tactile orientation notch) into `test_output/<language>/`, run:
 
 ```bash
 uv run pytest tests/test_visual_braille.py --export-stl -v
 ```
 
-Visual test cases for each language (`de-g1`, `en-us-g2`, `en-us-g1`) are defined in `tests/visual_cases.json` and save their verification PNGs in `test_output/<language>/`. To also export ready-to-print `.stl` plaques into `test_output/<language>/`, run:
+Differential tests against `liblouis` (`tests/test_liblouis_diff.py` for both `en-us-g2` and `de-g1`) run automatically when `lou_translate` is installed (and in GitHub Actions CI). You can also decode any top-down orthographic Braille PNG from the command line:
 
 ```bash
-uv run pytest tests/test_visual_braille.py --export-stl -v
-```
-
-Differential tests against `liblouis` (`tests/test_liblouis_diff.py`) run automatically when `lou_translate` is installed (and in GitHub Actions CI). You can also decode any top-down orthographic Braille PNG from the command line:
-
-```bash
-uv run python tests/braille_image.py path/to/image.png <cell_count> [small|large]
+uv run python tests/braille_image.py path/to/image.png <cell_count> [small|large|marburg]
 ```
 
 
