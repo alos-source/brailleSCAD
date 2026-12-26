@@ -75,6 +75,18 @@ The repository includes an automated `pytest` suite managed via `uv` that verifi
 uv run pytest -v
 ```
 
+Visual test cases for each language (`de-g1`, `en-us-g2`, `en-us-g1`) are defined in `tests/visual_cases.json` and save their verification PNGs in `test_output/<language>/`. To also export ready-to-print `.stl` plaques into `test_output/<language>/`, run:
+
+```bash
+uv run pytest tests/test_visual_braille.py --export-stl -v
+```
+
+Visual test cases for each language (`de-g1`, `en-us-g2`, `en-us-g1`) are defined in `tests/visual_cases.json` and save their verification PNGs in `test_output/<language>/`. To also export ready-to-print `.stl` plaques into `test_output/<language>/`, run:
+
+```bash
+uv run pytest tests/test_visual_braille.py --export-stl -v
+```
+
 Differential tests against `liblouis` (`tests/test_liblouis_diff.py`) run automatically when `lou_translate` is installed (and in GitHub Actions CI). You can also decode any top-down orthographic Braille PNG from the command line:
 
 ```bash

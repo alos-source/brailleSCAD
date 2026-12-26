@@ -1,0 +1,101 @@
+{
+  "de-g1": {
+    "table": "de-g1.scad",
+    "cases": [
+      {
+        "name": "tuere_default_nocaps",
+        "text": "Türe",
+        "expected_dots": [2345, 1256, 1235, 15],
+        "size": "small"
+      },
+      {
+        "name": "tuere_with_caps",
+        "text": "Türe",
+        "expected_dots": [46, 2345, 1256, 1235, 15],
+        "size": "small",
+        "use_caps": true
+      },
+      {
+        "name": "hallo_welt",
+        "text": "Hallo Welt!",
+        "expected_dots": [125, 1, 123, 123, 135, 0, 2456, 15, 123, 2345, 235],
+        "size": "small"
+      },
+      {
+        "name": "large_schule",
+        "text": "Schule",
+        "expected_dots": [156, 136, 123, 15],
+        "size": "large"
+      },
+      {
+        "name": "oeffnungszeiten",
+        "text": "Öffnungszeiten",
+        "expected_dots": [246, 124, 124, 1345, 136, 1345, 1245, 234, 1356, 146, 2345, 15, 1345],
+        "size": "small"
+      },
+      {
+        "name": "dr_mueller_gross",
+        "text": "Dr. Müller-Groß",
+        "expected_dots": [145, 1235, 3, 0, 134, 1256, 123, 123, 15, 1235, 36, 1245, 1235, 135, 2346],
+        "size": "small"
+      },
+      {
+        "name": "aerzte_wc",
+        "text": "Ärzte / WC",
+        "expected_dots": [345, 1235, 1356, 2345, 15, 0, 5, 2, 0, 2456, 14],
+        "size": "small"
+      },
+      {
+        "name": "buero_12_with_caps",
+        "text": "Büro 12",
+        "expected_dots": [46, 12, 1256, 1235, 135, 0, 3456, 1, 12],
+        "size": "small",
+        "use_caps": true
+      },
+      {
+        "name": "buero_12_lowercase",
+        "text": "büro 12",
+        "expected_dots": [12, 1256, 1235, 135, 0, 3456, 1, 12],
+        "size": "small"
+      }
+    ]
+  },
+  "en-us-g2": {
+    "table": "en-us-g2.scad",
+    "cases": [
+      {
+        "name": "this_is_a_test",
+        "text": "This is a test.",
+        "expected_dots": [6, 1456, 0, 24, 234, 0, 1, 0, 2345, 15, 34, 256],
+        "size": "small"
+      },
+      {
+        "name": "hello_world",
+        "text": "Hello World!",
+        "expected_dots": [6, 125, 15, 123, 123, 135, 0, 6, 456, 2456, 235],
+        "size": "small"
+      },
+      {
+        "name": "office_12",
+        "text": "Office 12",
+        "size": "small"
+      }
+    ]
+  },
+  "en-us-g1": {
+    "table": "en-us-g1.scad",
+    "cases": [
+      {
+        "name": "this_uncontracted",
+        "text": "This",
+        "expected_dots": [6, 2345, 125, 24, 234],
+        "size": "small"
+      },
+      {
+        "name": "room_12",
+        "text": "Room 12",
+        "size": "small"
+      }
+    ]
+  }
+}

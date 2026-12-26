@@ -10,3 +10,4 @@ __pycache__/
 *.stl
 *.png
 !media/*.png
+test_output/

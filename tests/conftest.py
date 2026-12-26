@@ -27,7 +27,7 @@ WINDOWS_PERL_CANDIDATES: tuple[Path, ...] = (
     Path(r"C:\Strawberry\perl\bin\perl.exe"),
 )
 
-ECHO_PATTERN: re.Pattern[str] = re.compile(r"^ECHO:\s*(.*)$", re.MULTILINE)
+ECHO_PATTERN: re.Pattern[str] = re.compile(r"^\\?ECHO:\s*(.*)$", re.MULTILINE)
 ERROR_PATTERN: re.Pattern[str] = re.compile(r"^\\?ERROR:\s*(.*)$", re.MULTILINE)
 WARNING_PATTERN: re.Pattern[str] = re.compile(r"^\\?WARNING:\s*(.*)$", re.MULTILINE)
 
@@ -169,6 +169,29 @@ def _find_binary(env_var: str, names: Sequence[str], fallbacks: Sequence[Path]) 
             return candidate
 
     return None
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Register custom pytest CLI options.
+
+    :param parser: Pytest argument parser.
+    """
+    parser.addoption(
+        "--export-stl",
+        action="store_true",
+        default=False,
+        help="Also render printable .stl sign files into test_output/ during visual tests.",
+    )
+
+
+@pytest.fixture(scope="session")
+def export_stl(request: pytest.FixtureRequest) -> bool:
+    """Return whether printable STL export is enabled for visual tests.
+
+    :param request: Pytest fixture request object.
+    :return: ``True`` if ``--export-stl`` was passed.
+    """
+    return bool(request.config.getoption("--export-stl"))
 
 
 @pytest.fixture(scope="session")
