@@ -251,6 +251,37 @@ cuboid([50, 14, 30]) {
 
 
 @pytest.mark.parametrize(
+    "example_name",
+    [
+        "hello_world_sign.scad",
+        "hallo_welt_schild.scad",
+        "chained_rows.scad",
+        "unicode_and_dots.scad",
+    ],
+)
+def test_example_files_compile_cleanly(
+    openscad_runner: OpenSCADRunner,
+    repo_root: Path,
+    tmp_path: Path,
+    example_name: str,
+) -> None:
+    """Verify every shipped example in ``examples/`` compiles without errors or warnings.
+
+    :param openscad_runner: OpenSCAD CLI runner fixture.
+    :param repo_root: Repository root directory.
+    :param tmp_path: Temporary directory for CSG output.
+    :param example_name: Filename inside ``examples/``.
+    """
+    example_path = repo_root / "examples" / example_name
+    assert example_path.exists(), f"Missing example file: {example_path}"
+    script = f'include <{example_path.as_posix()}>\n'
+    result = openscad_runner.run_script(script, tmp_path, name=f"run_{example_name}")
+    _assert_scad_ok(result, f"example {example_name}")
+    assert result.output_path.exists()
+    assert result.output_path.stat().st_size > 0
+
+
+@pytest.mark.parametrize(
     ("case_name", "call_expr"),
     [
         ("invalid_method", 'braille("hi", method="unknown");'),

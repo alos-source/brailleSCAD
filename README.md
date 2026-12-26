@@ -42,9 +42,11 @@ include <brailleSCAD/braille.scad>
 braille("Hallo Welt!", method="de-g1", $fn=24);
 ```
 
-Ready-to-open sign examples are located in `examples/`:
-- `examples/hello_world_sign.scad` (English Grade 2)
-- `examples/hallo_welt_schild.scad` (German Grade 1 / Deutsche Vollschrift)
+Ready-to-open examples are located in `examples/`:
+- `examples/hello_world_sign.scad` (English Grade 2 sign)
+- `examples/hallo_welt_schild.scad` (German Grade 1 / Deutsche Vollschrift sign)
+- `examples/chained_rows.scad` (Multi-line vertical sign with `cone` dots for FDM printing)
+- `examples/unicode_and_dots.scad` (Unicode Braille and raw numeric dot patterns)
 
 ![Hello World Braille sign in OpenSCAD](media/openscad_sample.png)
 
