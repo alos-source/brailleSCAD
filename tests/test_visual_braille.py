@@ -170,16 +170,26 @@ color("black")
     if export_stl:
         cell_sep_mm = CELL_SEP_MM_SMALL if case.size == "small" else CELL_SEP_MM_LARGE
         plate_width = max(40, math.ceil(len(expected_dots) * cell_sep_mm + 16))
+        plate_height = 22
+        plate_thickness = 2.4
+        corner_radius = 2.5
+        notch_radius = 2.5
+        notch_y = plate_height / 2 - corner_radius - notch_radius - 1.0
         stl_script = f"""
 include <BOSL2/std.scad>
 include <{case.table_file}>
 include <braille.scad>
 
 $fn = 16;
-cuboid([{plate_width}, 22, 2.4], rounding=2.5, edges="Z", anchor=BOTTOM) {{
-    attach(TOP, BOTTOM)
-        braille("{escaped}", method="{case.method}", size="{case.size}", style="sphere"{caps_arg});
-}}
+linear_extrude(height={plate_thickness})
+    difference() {{
+        rect([{plate_width}, {plate_height}], rounding={corner_radius});
+        // Tactile orientation notch (Lesekerbe) on the upper-left edge
+        translate([-{plate_width} / 2, {notch_y}])
+            circle(r={notch_radius});
+    }}
+up({plate_thickness})
+    braille("{escaped}", method="{case.method}", size="{case.size}", style="sphere"{caps_arg}, anchor=BOTTOM);
 """
         stl_result = openscad_runner.run_script(
             stl_script,
