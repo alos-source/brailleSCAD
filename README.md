@@ -2,10 +2,11 @@
 
 **Braille for OpenSCAD with Automatic Contraction**
 
-A library for OpenSCAD to create braille text with automatic (English)
-contractions.  Requires the BOSL2 library.  At the moment only English
-Grade 2 (EBAE) is supported, but expansion to other languages should
-be possible.  
+A library for OpenSCAD to create braille text with automatic
+contractions.  Requires the BOSL2 library.  Supported tables:
+- `en-us-g2.scad`: English Grade 2 (EBAE, contracted)
+- `en-us-g1.scad`: English Grade 1 (uncontracted)
+- `de-g1.scad`: German Grade 1 (Deutsche Vollschrift, BSKDL)  
 
 A common misconception is that braille represents English, and other
 languages, by a simple mapping between the letters of the Roman

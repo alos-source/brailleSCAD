@@ -117,6 +117,61 @@ braille("Hello 123", method="en-us-g1", $fn=12);
     assert result.output_path.stat().st_size > 0
 
 
+def test_german_vollschrift_de_g1(
+    openscad_runner: OpenSCADRunner,
+    tmp_path: Path,
+) -> None:
+    """Verify German Grade 1 (Deutsche Vollschrift) Lautgruppen, umlauts, caps, and render.
+
+    :param openscad_runner: OpenSCAD CLI runner fixture.
+    :param tmp_path: Temporary directory for test artifacts.
+    """
+    script = """
+include <BOSL2/std.scad>
+include <de-g1.scad>
+include <braille.scad>
+
+// All 8 official Vollschrift Lautgruppen: sch, au, eu, ei, ch, st, äu, ie
+assert(braille_transcribe("sch") == [156], "de-g1 'sch' mismatch");
+assert(braille_transcribe("au") == [16], "de-g1 'au' mismatch");
+assert(braille_transcribe("eu") == [126], "de-g1 'eu' mismatch");
+assert(braille_transcribe("ei") == [146], "de-g1 'ei' mismatch");
+assert(braille_transcribe("ch") == [1456], "de-g1 'ch' mismatch");
+assert(braille_transcribe("st") == [23456], "de-g1 'st' mismatch");
+assert(braille_transcribe("äu") == [34], "de-g1 'äu' mismatch");
+assert(braille_transcribe("ie") == [346], "de-g1 'ie' mismatch");
+
+// Priority: 'sch' (3 chars) must match before 'ch' (2 chars), also when capitalized
+assert(braille_transcribe("schule") == [156, 136, 123, 15], "de-g1 'schule' mismatch");
+assert(braille_transcribe("Schule") == [46, 156, 136, 123, 15], "de-g1 'Schule' mismatch");
+
+// Umlauts, sharp s, and uppercase umlauts (via _br_downcase / braille_case_table)
+assert(braille_transcribe("äöüß") == [345, 246, 1256, 2346], "de-g1 umlauts mismatch");
+assert(braille_transcribe("Türe") == [46, 2345, 1256, 1235, 15], "de-g1 'Türe' mismatch");
+assert(braille_transcribe("Äpfel") == [46, 345, 1234, 124, 15, 123], "de-g1 uppercase Ä mismatch");
+assert(braille_transcribe("Äußerst") == [46, 34, 2346, 15, 1235, 23456], "de-g1 'Äußerst' mismatch");
+assert(braille_transcribe("Öl") == [46, 246, 123], "de-g1 uppercase Ö mismatch");
+assert(braille_transcribe("Übung") == [46, 1256, 12, 136, 1345, 1245], "de-g1 uppercase Ü mismatch");
+assert(braille_transcribe("ÜBER") == [45, 1256, 12, 15, 1235], "de-g1 all-caps with Ü mismatch");
+
+// German punctuation, quotes, and decimal comma
+assert(
+    braille_transcribe("Hallo Welt!") == [46, 125, 1, 123, 123, 135, 0, 46, 2456, 15, 123, 2345, 235],
+    "de-g1 'Hallo Welt!' mismatch"
+);
+assert(braille_transcribe("\\"Haus\\"") == [236, 46, 125, 16, 234, 356], "de-g1 quotes mismatch");
+assert(braille_transcribe("3,5") == [3456, 14, 2, 15], "de-g1 decimal comma mismatch");
+assert(braille_transcribe("(test)") == [2356, 2345, 15, 23456, 2356], "de-g1 parens + 'st' mismatch");
+assert(braille_transcribe("Haus.") == [46, 125, 16, 234, 3], "de-g1 'Haus.' mismatch");
+
+braille("Hallo Welt!", method="de-g1", $fn=12);
+"""
+    result = openscad_runner.run_script(script, tmp_path, name="test_de_g1.scad")
+    _assert_scad_ok(result, "german vollschrift de-g1")
+    assert result.output_path.exists()
+    assert result.output_path.stat().st_size > 0
+
+
 def test_braille_unicode_conversion(
     openscad_runner: OpenSCADRunner,
     tmp_path: Path,

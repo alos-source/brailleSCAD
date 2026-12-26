@@ -109,10 +109,10 @@ module _braille_dot(radius,height,style)
 //   that list the dots of each character.  These numbers are the standard numerical
 //   representation for braille, where 1 represents the top left dot, 3 the bottom left dot, 4 the top right dot and
 //   6 the bottom right dot.  If `method` is "unicode" then the input must be a unicode text string where each character
-//   is either a space or a 6-dot braille unicode character from U+2800 to U+283F.  Finally, `method` can be "en-us-g2"
-//   (or "en-us-g1" if `en-us-g1.scad` is included), in which case `text` should be an English language text string,
-//   which will be transcribed into English US braille (EBAE).  Note that the transcription table (`en-us-g2.scad` or
-//   `en-us-g1.scad`) must be included *before* braille.scad for the library to work. 
+//   is either a space or a 6-dot braille unicode character from U+2800 to U+283F.  Finally, `method` can be "en-us-g2",
+//   "en-us-g1", or "de-g1" (matching the included transcription table), in which case `text` should be a text string
+//   that will be transcribed into braille.  Note that the transcription table (`en-us-g2.scad`, `en-us-g1.scad`, or
+//   `de-g1.scad`) must be included *before* braille.scad for the library to work. 
 //   .
 //   At the moment, three styles of braille dot output are supported.  The goal is to identify the best one(s) and remove the rest,
 //   so available styles may change.  
@@ -125,7 +125,7 @@ module _braille_dot(radius,height,style)
 //   text = input text to display, either English language text, unicode text, or a list of numerical dot values depending on `method`.
 //   ---
 //   size = size of braille output, either "small" or "large".  Default: "small"
-//   method = method for braille display, one of "en-us-g2", "en-us-g1", "unicode", or "dots".  Default: "en-us-g2"
+//   method = method for braille display, one of "en-us-g2", "en-us-g1", "de-g1", "unicode", or "dots".  Default: "en-us-g2"
 //   style = style for braille dots.  Default: "sphere".
 //   anchor = Translate so anchor point is at the origin (0,0,0).  Default: `CENTER`
 //   spin = Rotate this many degrees around the Z axis after anchor.  Default: 0
@@ -158,7 +158,7 @@ module _braille_dot(radius,height,style)
 module braille(text,method="en-us-g2",size="small",style="sphere",anchor,orient,spin)
 {
   legal_styles = ["cyl","cone","sphere"];
-  legal_methods = ["dots", "en-us-g1", "en-us-g2", "unicode"];
+  legal_methods = ["dots", "en-us-g1", "en-us-g2", "de-g1", "unicode"];
   dummy0 = assert(in_list(method, legal_methods), str("method must be one of ",legal_methods))
            assert(in_list(style,legal_styles), str("style \"",style,"\" must be one of ",legal_styles));
   braille = method=="dots" ? text
@@ -254,14 +254,14 @@ word: replace if surrounded by whitespace and/or punctuation
 
 _br_letterclass = str(_br_lowercase,_br_uppercase);
 
-//function _br_downcase(str) =
-//  str_join([for(ch=str) let(ind=search(ch,braille_case_table[0])) ind==[] ? ch : braile_case_table[1][ind[0]]]);
+function _br_downcase(s) =
+  str_join([for(ch=s) let(ind=search(ch, braille_case_table[0][0])) ind==[] ? downcase(ch) : braille_case_table[1][0][ind[0]]]);
 
 
 function _br_num_length(str,ind=0) =
     ind == len(str) ? 0
   : _br_isdigit(str[ind]) ? 1+_br_num_length(str,ind+1)
-  : ind < len(str)-1 && str[ind]=="." && _br_isdigit(str[ind+1]) ? 2+_br_num_length(str,ind+2)
+  : ind < len(str)-1 && (str[ind]=="." || str[ind]==",") && _br_isdigit(str[ind+1]) ? 2+_br_num_length(str,ind+2)
   : 0;
 
 function _str_length_in_class(str, class, start=0, _length=0)=
@@ -385,10 +385,10 @@ function braille_transcribe(text, output=[], ind=0, largesign=false, checkCaps=t
     ind==0 ? braille_transcribe(str(" ",text, " "), output, 1, largesign, checkCaps, check_num)
   : ind==len(text)-1 ? output
   : let(capslen = !checkCaps ? 0 : _str_length_in_class(text, _br_uppercase, ind))
-    capslen==1 ? braille_transcribe(str(" ",downcase(text[ind]),substr(text,ind+1)),
+    capslen==1 ? braille_transcribe(str(" ",_br_downcase(text[ind]),substr(text,ind+1)),
                                    concat(output,caps_letter),1,check_num=check_num)
   : capslen>1 ?   // Sequence of caps starts with begcapsword.  Only if next char is a letter do we emit endcapsword
-       let(replacement = braille_transcribe(downcase(substr(text,ind,capslen)),checkCaps=false,check_num=check_num))
+       let(replacement = braille_transcribe(_br_downcase(substr(text,ind,capslen)),checkCaps=false,check_num=check_num))
        braille_transcribe(text, concat(output, begcapsword, replacement, _br_isletter(text[ind+capslen]) ? endcapsword : []),
                           ind+capslen,check_num=check_num)
   : let(numlen = !check_num ? 0 : _br_num_length(text, ind))
