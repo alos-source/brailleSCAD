@@ -49,10 +49,10 @@ assert(braille_transcribe("") == [], "Empty string should transcribe to empty li
 assert(braille_transcribe("to 5") == [235, 3456, 15], "joinword + digit mismatch");
 assert(braille_transcribe("to the") == [235, 2346], "joinword + word mismatch");
 
-// Regression: syllable opcode (previously returned undef)
-assert(braille_transcribe("hound") == [125, 135, 136, 1345, 145], "syllable 'hound' mismatch");
+// Regression: syllable opcode (previously returned undef or lost dot pattern)
+assert(braille_transcribe("hound") == [125, 46, 145], "syllable 'hound' mismatch");
 assert(
-    braille_transcribe("greyhound") == [1245, 1235, 15, 13456, 125, 135, 136, 1345, 145],
+    braille_transcribe("greyhound") == [1245, 1235, 15, 13456, 125, 46, 145],
     "syllable 'greyhound' mismatch"
 );
 
