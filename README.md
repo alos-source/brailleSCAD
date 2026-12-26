@@ -11,14 +11,42 @@ contractions.  Requires the BOSL2 library.  Supported tables:
 A common misconception is that braille represents English, and other
 languages, by a simple mapping between the letters of the Roman
 alphabet.  In fact, the situation is much more complicated.
-An extensive system of language dependent contractions make braille
+An extensive system of language dependent contractions makes braille
 writing more compact.  Braille is almost always written in this
 contracted form.  
 
 This library makes use of liblouis, a standard braille contraction
-library, to provide contraction rules for representing English in
-braille.  Contraction is fully automatic from English text in your
+library, to provide contraction rules for representing English and
+German in braille.  Contraction is fully automatic from text in your
 OpenSCAD code.
+
+## Quick Start
+
+Include BOSL2, one transcription table, and `braille.scad` (the table must be included **before** `braille.scad`):
+
+```openscad
+include <BOSL2/std.scad>
+include <brailleSCAD/en-us-g2.scad> // or en-us-g1.scad / de-g1.scad
+include <brailleSCAD/braille.scad>
+
+braille("Hello World!", method="en-us-g2", $fn=24);
+```
+
+German Grade 1 (*Deutsche Vollschrift* — omits capitalization markers by default for compact signage; pass `use_caps=true` to include them):
+
+```openscad
+include <BOSL2/std.scad>
+include <brailleSCAD/de-g1.scad>
+include <brailleSCAD/braille.scad>
+
+braille("Hallo Welt!", method="de-g1", $fn=24);
+```
+
+Ready-to-open sign examples are located in `examples/`:
+- `examples/hello_world_sign.scad` (English Grade 2)
+- `examples/hallo_welt_schild.scad` (German Grade 1 / Deutsche Vollschrift)
+
+![Hello World Braille sign in OpenSCAD](media/openscad_sample.png)
 
 ## Documentation
 
@@ -33,8 +61,22 @@ You can find the brailleSCAD library documentation at
 4. Move the `brailleSCAD` directory into the appropriate OpenSCAD library directory.  The library directory may be on the list below, but for SNAP or other prepackaged installations, it is probably somewhere else.  To find it, run OpenSCAD and select Help&rarr;Library Info, and look for the entry that says "User Library Path".  This is your default library directory.  You may choose to change it to something more convenient by setting the environment variable OPENSCADPATH.  Using this variable also means that all versions of OpenSCAD you install will look for libraries in the same location.  
     - Windows: `My Documents\OpenSCAD\libraries\`
     - Linux: `$HOME/.local/share/OpenSCAD/libraries/`
-    - Mac OS X: `$HOME/Documents/OpenSCAD/libraries/`
+    - macOS: `$HOME/Documents/OpenSCAD/libraries/`
 5. If you don't have the BOSL2 library then download it and install it in the same way from https://github.com/BelfrySCAD/BOSL2/archive/refs/heads/master.zip
 6. Restart OpenSCAD.
+
+## Testing
+
+The repository includes an automated `pytest` suite managed via `uv` that verifies OpenSCAD transcription, geometry, visual PNG dot decoding, and the Perl table converter:
+
+```bash
+uv run pytest -v
+```
+
+Differential tests against `liblouis` (`tests/test_liblouis_diff.py`) run automatically when `lou_translate` is installed (and in GitHub Actions CI). You can also decode any top-down orthographic Braille PNG from the command line:
+
+```bash
+uv run python tests/braille_image.py path/to/image.png <cell_count> [small|large]
+```
 
 

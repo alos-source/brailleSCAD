@@ -16,9 +16,14 @@ plate_height = 24;
 plate_thickness = 3;
 corner_radius = 3;
 
+/* [Colors (Preview)] */
+plate_color = "#1e3a5f";
+dot_color = "white";
+
 /* [Resolution] */
 $fn = 24;
 
+recolor(plate_color)
 cuboid(
     [plate_width, plate_height, plate_thickness],
     rounding = corner_radius,
@@ -26,5 +31,6 @@ cuboid(
     anchor = BOTTOM
 ) {
     attach(TOP, BOTTOM)
-        braille(sign_text, method = "en-us-g2", style = dot_style, size = dot_size);
+        recolor(dot_color)
+            braille(sign_text, method = "en-us-g2", style = dot_style, size = dot_size);
 }

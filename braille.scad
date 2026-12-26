@@ -102,7 +102,7 @@ module _braille_dot(radius,height,style)
 // Synopsis: Create braille dots for a text string with transcription to contracted braille.
 // SynTags: Geom
 // Usage:
-//   braille(text, [size=], [style=], [method=], [anchor=], [orient=], [spin=]) {ATTACHENTS};
+//   braille(text, [size=], [style=], [method=], [use_caps=], [anchor=], [orient=], [spin=]) {ATTACHENTS};
 // Description:
 //   Displays a row of braille characters.  The interpretation of the `text` argument depends on the specified `method`.
 //   If the `method` is "dots" then `text` is a list of numbers or text string numbers
@@ -127,6 +127,7 @@ module _braille_dot(radius,height,style)
 //   size = size of braille output, either "small" or "large".  Default: "small"
 //   method = method for braille display, one of "en-us-g2", "en-us-g1", "de-g1", "unicode", or "dots".  Default: "en-us-g2"
 //   style = style for braille dots.  Default: "sphere".
+//   use_caps = whether to emit capitalization indicators.  Default: `false` for `"de-g1"`, `true` otherwise.
 //   anchor = Translate so anchor point is at the origin (0,0,0).  Default: `CENTER`
 //   spin = Rotate this many degrees around the Z axis after anchor.  Default: 0
 //   orient = Vector to rotate top towards, after spin.  Default: `UP`
@@ -155,15 +156,16 @@ module _braille_dot(radius,height,style)
 //         position(FWD)braille("Middle line",anchor=BACK)
 //         position(FWD)braille("Last!",anchor=BACK);      
 //   }
-module braille(text,method="en-us-g2",size="small",style="sphere",anchor,orient,spin)
+module braille(text,method="en-us-g2",size="small",style="sphere",use_caps,anchor,orient,spin)
 {
   legal_styles = ["cyl","cone","sphere"];
   legal_methods = ["dots", "en-us-g1", "en-us-g2", "de-g1", "unicode"];
   dummy0 = assert(in_list(method, legal_methods), str("method must be one of ",legal_methods))
            assert(in_list(style,legal_styles), str("style \"",style,"\" must be one of ",legal_styles));
+  eff_use_caps = is_undef(use_caps) ? (method != "de-g1") : use_caps;
   braille = method=="dots" ? text
           : method=="unicode" ? braille_unicode(text)
-          : braille_transcribe(text);
+          : braille_transcribe(text, use_caps=eff_use_caps);
   dummy=  assert(method!="dots" || is_list(text), "text must be a list of numbers or text strings with \"dots\" method")
           assert(in_list(size,["small","large"]),"size must be \"small\" or \"large\"");
   ind = size=="small" ? 0 : 1;
@@ -380,9 +382,9 @@ function _br_repeat_length(text, ind, pattern, totLen=0) =
 // checkCaps is needed because various upper case letters exist with no lower case translation,
 // so we would get an infinite loop if we recurse on such characters.  
 
-function braille_transcribe(text, output=[], ind=0, largesign=false, checkCaps=true, check_num=true) =
+function braille_transcribe(text, output=[], ind=0, largesign=false, checkCaps=true, check_num=true, use_caps=true) =
     // Pad input with spaces to create word boundaries
-    ind==0 ? braille_transcribe(str(" ",text, " "), output, 1, largesign, checkCaps, check_num)
+    ind==0 ? braille_transcribe(str(" ", use_caps ? text : _br_downcase(text), " "), output, 1, largesign, use_caps && checkCaps, check_num, use_caps)
   : ind==len(text)-1 ? output
   : let(capslen = !checkCaps ? 0 : _str_length_in_class(text, _br_uppercase, ind))
     capslen==1 ? braille_transcribe(str(" ",_br_downcase(text[ind]),substr(text,ind+1)),

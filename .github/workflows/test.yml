@@ -11,10 +11,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install OpenSCAD, Perl, and liblouis
+      - name: Install OpenSCAD, Perl, liblouis, and Xvfb
         run: |
           sudo apt-get update
-          sudo apt-get install -y openscad perl liblouis-bin liblouis-data
+          sudo apt-get install -y openscad perl liblouis-bin liblouis-data xvfb
 
       - name: Install BOSL2
         run: |
@@ -26,4 +26,4 @@ jobs:
         uses: astral-sh/setup-uv@v5
 
       - name: Run pytest suite
-        run: uv run pytest -v
+        run: xvfb-run -a uv run pytest -v

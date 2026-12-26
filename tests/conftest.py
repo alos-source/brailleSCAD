@@ -93,22 +93,24 @@ class OpenSCADRunner:
         tmp_path: Path,
         *,
         name: str = "test_case.scad",
+        output_suffix: str = ".csg",
         hardwarnings: bool = True,
         extra_args: Sequence[str] = (),
         timeout_seconds: int = 60,
     ) -> OpenSCADResult:
-        """Write and execute an OpenSCAD script, exporting CSG output.
+        """Write and execute an OpenSCAD script, exporting the requested output format.
 
         :param script_content: OpenSCAD source code to run.
         :param tmp_path: Temporary directory for script and output files.
         :param name: Filename for the temporary script.
+        :param output_suffix: Output file suffix (e.g. ``".csg"``, ``".png"``, ``".stl"``).
         :param hardwarnings: Whether to pass ``--hardwarnings`` to OpenSCAD.
         :param extra_args: Additional CLI flags for OpenSCAD.
         :param timeout_seconds: Subprocess timeout in seconds.
         :return: Structured OpenSCAD execution result.
         """
         script_path = tmp_path / name
-        output_path = tmp_path / f"{Path(name).stem}.csg"
+        output_path = tmp_path / f"{Path(name).stem}{output_suffix}"
         script_path.write_text(script_content, encoding="utf-8")
 
         cmd: list[str] = [str(self._binary)]

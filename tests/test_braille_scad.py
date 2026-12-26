@@ -164,6 +164,16 @@ assert(braille_transcribe("3,5") == [3456, 14, 2, 15], "de-g1 decimal comma mism
 assert(braille_transcribe("(test)") == [2356, 2345, 15, 23456, 2356], "de-g1 parens + 'st' mismatch");
 assert(braille_transcribe("Haus.") == [46, 125, 16, 234, 3], "de-g1 'Haus.' mismatch");
 
+// Without capitalization markers (use_caps=false, standard for short German signs)
+assert(
+    braille_transcribe("Hallo Welt!", use_caps=false) ==
+    [125, 1, 123, 123, 135, 0, 2456, 15, 123, 2345, 235],
+    "de-g1 'Hallo Welt!' without caps mismatch"
+);
+assert(braille_transcribe("Türe", use_caps=false) == [2345, 1256, 1235, 15], "de-g1 'Türe' without caps mismatch");
+assert(braille_transcribe("Schule", use_caps=false) == [156, 136, 123, 15], "de-g1 'Schule' without caps mismatch");
+assert(braille_transcribe("Äußerst", use_caps=false) == [34, 2346, 15, 1235, 23456], "de-g1 'Äußerst' without caps mismatch");
+
 braille("Hallo Welt!", method="de-g1", $fn=12);
 """
     result = openscad_runner.run_script(script, tmp_path, name="test_de_g1.scad")
