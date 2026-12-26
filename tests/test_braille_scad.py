@@ -194,6 +194,7 @@ cuboid([50, 14, 30]) {
         ("dots_non_list", 'braille("123", method="dots");'),
         ("dots_invalid_digit", 'braille([127], method="dots");'),
         ("unicode_non_braille", 'echo(braille_unicode("A"));'),
+        ("unsupported_char", 'echo(braille_transcribe("☺"));'),
     ],
 )
 def test_invalid_inputs_raise_assertion(

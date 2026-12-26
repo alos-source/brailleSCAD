@@ -294,6 +294,7 @@ endcapsword = _br_extract_sign(braille_table, "endcapsword");
 
 function _braille_dots(ch) =
   let( ind=search([ch],braille_char_table,1,0)[0] )
+  assert(is_num(ind), str("Unsupported character in braille transcription: \"", ch, "\""))
   braille_char_table[ind][1];
 
 function _br_isclass(class,ch) = is_def(ch) && len(search(ch,class))>0;
