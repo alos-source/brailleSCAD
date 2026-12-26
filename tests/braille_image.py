@@ -20,8 +20,11 @@ from PIL import Image
 LOGGER = logging.getLogger(__name__)
 
 # Ratios from braille.scad (_braille_cell_sep / _braille_dot_sep)
-CELL_TO_DOT_RATIO_SMALL: float = 0.254 / 0.092
-CELL_TO_DOT_RATIO_LARGE: float = 0.27 / 0.095
+CELL_TO_DOT_RATIOS: dict[str, float] = {
+    "small": 0.254 / 0.092,
+    "large": 0.27 / 0.095,
+    "marburg": 6.0 / 2.5,
+}
 
 DEFAULT_DARK_THRESHOLD: int = 128
 MIN_BLOB_PIXELS: int = 4
@@ -154,8 +157,10 @@ def decode_braille_png(
     :param threshold: Luminance threshold separating dark dots from background.
     :return: Decoded dot numbers, Unicode Braille string, and diagnostic metrics.
     """
-    if size not in ("small", "large"):
-        raise ValueError(f"size must be 'small' or 'large', got {size!r}")
+    if size not in CELL_TO_DOT_RATIOS:
+        raise ValueError(
+            f"size must be one of {sorted(CELL_TO_DOT_RATIOS)}, got {size!r}"
+        )
     if cell_count <= 0:
         raise ValueError(f"cell_count must be positive, got {cell_count}")
 
@@ -172,8 +177,7 @@ def decode_braille_png(
         )
 
     dot_sep_px = _estimate_dot_sep_px(centroids)
-    ratio = CELL_TO_DOT_RATIO_SMALL if size == "small" else CELL_TO_DOT_RATIO_LARGE
-    cell_sep_px = dot_sep_px * ratio
+    cell_sep_px = dot_sep_px * CELL_TO_DOT_RATIOS[size]
 
     center_x = width / 2.0
     center_y = height / 2.0
@@ -238,7 +242,7 @@ def main(argv: list[str]) -> int:
     """
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if len(argv) < 3:
-        LOGGER.error("Usage: python braille_image.py <png_path> <cell_count> [small|large]")
+        LOGGER.error("Usage: python braille_image.py <png_path> <cell_count> [small|large|marburg]")
         return 2
 
     image_path = Path(argv[1])

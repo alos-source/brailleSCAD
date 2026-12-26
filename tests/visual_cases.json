@@ -57,6 +57,12 @@
         "text": "büro 12",
         "expected_dots": [12, 1256, 1235, 135, 0, 3456, 1, 12],
         "size": "small"
+      },
+      {
+        "name": "marburg_tuere",
+        "text": "Türe",
+        "expected_dots": [2345, 1256, 1235, 15],
+        "size": "marburg"
       }
     ]
   },

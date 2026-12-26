@@ -18,8 +18,11 @@ from conftest import OpenSCADRunner
 
 
 CASES_FILE: Path = Path(__file__).resolve().parent / "visual_cases.json"
-CELL_SEP_MM_SMALL: float = 0.254 * 25.4
-CELL_SEP_MM_LARGE: float = 0.27 * 25.4
+CELL_SEP_MM: dict[str, float] = {
+    "small": 0.254 * 25.4,
+    "large": 0.27 * 25.4,
+    "marburg": 6.0,
+}
 
 
 @dataclass(frozen=True)
@@ -168,7 +171,7 @@ color("black")
     assert decoded.unicode_braille == dots_to_unicode(expected_dots)
 
     if export_stl:
-        cell_sep_mm = CELL_SEP_MM_SMALL if case.size == "small" else CELL_SEP_MM_LARGE
+        cell_sep_mm = CELL_SEP_MM[case.size]
         plate_width = max(40, math.ceil(len(expected_dots) * cell_sep_mm + 16))
         plate_height = 22
         plate_thickness = 2.4

@@ -218,9 +218,15 @@ m2 = braille_metrics("Öffnungszeiten Mo-Fr 8-18 Uhr", method="de-g1", max_chars
 assert(m2[3] == 2, "wrapped line count mismatch");
 assert(abs(m2[1] - (10.0 + 0.4 * INCH)) < 1e-4, "multi-line height mismatch");
 
+// Marburg Medium (DIN 32976) preset: 6.0mm cell sep, 10.0mm line sep, 0.6mm height
+m3 = braille_metrics("Türe", method="de-g1", size="marburg");
+assert(abs(m3[0] - 4 * 6.0) < 1e-4, "marburg width mismatch");
+assert(abs(m3[1] - 10.0) < 1e-4, "marburg line height mismatch");
+assert(abs(m3[2] - 0.6) < 1e-4, "marburg dot height mismatch");
+
 // Multi-line render with custom dot_height and cone/sphere styles
 braille("Öffnungszeiten Mo-Fr 8-18 Uhr", method="de-g1", max_chars=16, line_spacing=10.0, dot_height=0.6, style="sphere", $fn=12);
-fwd(30) braille("Test", method="de-g1", dot_height=0.8, style="cone", $fn=12);
+fwd(30) braille("Test", method="de-g1", size="marburg", style="cone", $fn=12);
 """
     result = openscad_runner.run_script(script, tmp_path, name="test_wrap_metrics.scad")
     _assert_scad_ok(result, "dot_height, wrap, and metrics")

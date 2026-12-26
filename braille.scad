@@ -72,11 +72,18 @@
 // cell to cell spacing 0.241-0.300
 //
 
-_braille_r =        [0.057/2, 0.031];
-_braille_height =   [0.019,   0.031];
-_braille_dot_sep =  [0.092,   0.095];
-_braille_cell_sep = [0.254,   0.27];
-_braille_line_sep = [0.4,     0.4];
+// Size presets: [0] = "small" (US ADA), [1] = "large" (US), [2] = "marburg" (DIN 32976 / Marburg Medium)
+_braille_r =        [0.057/2, 0.031, 0.75/INCH];
+_braille_height =   [0.019,   0.031, 0.6/INCH];
+_braille_dot_sep =  [0.092,   0.095, 2.5/INCH];
+_braille_cell_sep = [0.254,   0.27,  6.0/INCH];
+_braille_line_sep = [0.4,     0.4,   10.0/INCH];
+
+function _braille_size_idx(size) =
+    size == "small" ? 0
+  : size == "large" ? 1
+  : size == "marburg" ? 2
+  : assert(false, "size must be \"small\", \"large\", or \"marburg\"");
 
 
 module _braille_dot(radius,height,style)
@@ -124,7 +131,7 @@ module _braille_dot(radius,height,style)
 // Arguments:
 //   text = input text to display, either English language text, unicode text, or a list of numerical dot values depending on `method`.
 //   ---
-//   size = size of braille output, either "small" or "large".  Default: "small"
+//   size = size of braille output, one of "small", "large", or "marburg" (DIN 32976 / Marburg Medium: 2.5mm dot sep, 6.0mm cell sep, 10.0mm line sep, 0.6mm height).  Default: "small"
 //   method = method for braille display, one of "en-us-g2", "en-us-g1", "de-g1", "unicode", or "dots".  Default: "en-us-g2"
 //   style = style for braille dots.  Default: "sphere".
 //   use_caps = whether to emit capitalization indicators.  Default: `false` for `"de-g1"`, `true` otherwise.
@@ -197,10 +204,10 @@ function braille_metrics(text, method="en-us-g2", size="small", use_caps, dot_he
       legal_methods = ["dots", "en-us-g1", "en-us-g2", "de-g1", "unicode"],
       dummy0 = assert(in_list(method, legal_methods), str("method must be one of ",legal_methods))
                assert(method!="dots" || is_list(text), "text must be a list of numbers or text strings with \"dots\" method")
-               assert(in_list(size,["small","large"]),"size must be \"small\" or \"large\"")
+               assert(in_list(size,["small","large","marburg"]),"size must be \"small\", \"large\", or \"marburg\"")
                assert(is_undef(dot_height) || (is_num(dot_height) && dot_height > 0), "dot_height must be a positive number")
                assert(is_undef(line_spacing) || (is_num(line_spacing) && line_spacing > 0), "line_spacing must be a positive number"),
-      ind = size=="small" ? 0 : 1,
+      ind = _braille_size_idx(size),
       eff_use_caps = is_undef(use_caps) ? (method != "de-g1") : use_caps,
       braille_lines = _braille_lines_for_method(text, method, eff_use_caps, max_chars),
       n_lines = len(braille_lines),
@@ -219,12 +226,12 @@ module braille(text,method="en-us-g2",size="small",style="sphere",use_caps,dot_h
   dummy0 = assert(in_list(method, legal_methods), str("method must be one of ",legal_methods))
            assert(in_list(style,legal_styles), str("style \"",style,"\" must be one of ",legal_styles))
            assert(method!="dots" || is_list(text), "text must be a list of numbers or text strings with \"dots\" method")
-           assert(in_list(size,["small","large"]),"size must be \"small\" or \"large\"")
+           assert(in_list(size,["small","large","marburg"]),"size must be \"small\", \"large\", or \"marburg\"")
            assert(is_undef(dot_height) || (is_num(dot_height) && dot_height > 0), "dot_height must be a positive number")
            assert(is_undef(line_spacing) || (is_num(line_spacing) && line_spacing > 0), "line_spacing must be a positive number");
   eff_use_caps = is_undef(use_caps) ? (method != "de-g1") : use_caps;
   braille_lines = _braille_lines_for_method(text, method, eff_use_caps, max_chars);
-  ind = size=="small" ? 0 : 1;
+  ind = _braille_size_idx(size);
   n_lines = len(braille_lines);
   max_cells = n_lines == 0 ? 0 : max([for (bl = braille_lines) len(bl)]);
   dot_h = is_undef(dot_height) ? _braille_height[ind]*INCH : dot_height;

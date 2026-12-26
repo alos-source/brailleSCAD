@@ -66,6 +66,15 @@ def _lou_translate(lou_translate_bin: Path, table: str, text: str) -> list[int]:
     return _unicode_braille_to_dots(proc.stdout.rstrip("\r\n"))
 
 
+CORPUS_DE_G1: tuple[str, ...] = (
+    "Türe",
+    "Hallo Welt!",
+    "Schule",
+    "Öffnungszeiten",
+    "büro 12",
+)
+
+
 @pytest.mark.parametrize("text", CORPUS_EN_US_G2)
 def test_en_us_g2_matches_liblouis(
     lou_translate_bin: Path,
@@ -91,6 +100,37 @@ echo(braille_transcribe("{escaped}"));
 cube(1);
 """
     result = openscad_runner.run_script(script, tmp_path, name="diff_case.scad")
+    assert not result.failed, f"OpenSCAD failed: errors={result.errors}\n{result.stderr}"
+    assert result.echos, "No ECHO output captured from OpenSCAD"
+    actual = json.loads(result.echos[0])
+    assert actual == expected
+
+
+@pytest.mark.parametrize("text", CORPUS_DE_G1)
+def test_de_g1_matches_liblouis(
+    lou_translate_bin: Path,
+    openscad_runner: OpenSCADRunner,
+    tmp_path: Path,
+    text: str,
+) -> None:
+    """Compare de-g1 braille_transcribe(use_caps=false) against official liblouis de-g1.ctb.
+
+    :param lou_translate_bin: Path to ``lou_translate``.
+    :param openscad_runner: OpenSCAD CLI runner fixture.
+    :param tmp_path: Temporary directory for test artifacts.
+    :param text: Input German phrase to compare.
+    """
+    expected = _lou_translate(lou_translate_bin, "de-g1.ctb", text)
+    escaped = text.replace("\\", "\\\\").replace('"', '\\"')
+    script = f"""
+include <BOSL2/std.scad>
+include <de-g1.scad>
+include <braille.scad>
+
+echo(braille_transcribe("{escaped}", use_caps=false));
+cube(1);
+"""
+    result = openscad_runner.run_script(script, tmp_path, name="diff_de_g1.scad")
     assert not result.failed, f"OpenSCAD failed: errors={result.errors}\n{result.stderr}"
     assert result.echos, "No ECHO output captured from OpenSCAD"
     actual = json.loads(result.echos[0])
