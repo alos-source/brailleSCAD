@@ -182,6 +182,52 @@ braille("Hallo Welt!", method="de-g1", $fn=12);
     assert result.output_path.stat().st_size > 0
 
 
+def test_dot_height_wrap_and_metrics(
+    openscad_runner: OpenSCADRunner,
+    tmp_path: Path,
+) -> None:
+    """Verify dot_height override, braille_wrap(), braille_metrics(), and multi-line braille().
+
+    :param openscad_runner: OpenSCAD CLI runner fixture.
+    :param tmp_path: Temporary directory for test artifacts.
+    """
+    script = """
+include <BOSL2/std.scad>
+include <de-g1.scad>
+include <braille.scad>
+
+// Word wrapping respects max braille cells per line
+assert(
+    braille_wrap("Öffnungszeiten Mo-Fr 8-18 Uhr", max_chars=16, use_caps=false) ==
+    ["Öffnungszeiten", "Mo-Fr 8-18 Uhr"],
+    "braille_wrap word wrap mismatch"
+);
+
+// Explicit newlines preserved even without max_chars
+assert(braille_wrap("Zeile 1\\nZeile 2") == ["Zeile 1", "Zeile 2"], "explicit newline split mismatch");
+
+// Single long word exceeding max_chars stays intact on one line
+assert(braille_wrap("Öffnungszeiten", max_chars=5, use_caps=false) == ["Öffnungszeiten"], "long word wrap mismatch");
+
+// braille_metrics() returns [width_mm, height_mm, dot_height_mm, line_count]
+m1 = braille_metrics("Türe", method="de-g1", dot_height=0.6);
+assert(abs(m1[2] - 0.6) < 1e-6, "custom dot_height not reflected in metrics");
+assert(m1[3] == 1, "single-line count mismatch");
+
+m2 = braille_metrics("Öffnungszeiten Mo-Fr 8-18 Uhr", method="de-g1", max_chars=16, line_spacing=10.0, dot_height=0.6);
+assert(m2[3] == 2, "wrapped line count mismatch");
+assert(abs(m2[1] - (10.0 + 0.4 * INCH)) < 1e-4, "multi-line height mismatch");
+
+// Multi-line render with custom dot_height and cone/sphere styles
+braille("Öffnungszeiten Mo-Fr 8-18 Uhr", method="de-g1", max_chars=16, line_spacing=10.0, dot_height=0.6, style="sphere", $fn=12);
+fwd(30) braille("Test", method="de-g1", dot_height=0.8, style="cone", $fn=12);
+"""
+    result = openscad_runner.run_script(script, tmp_path, name="test_wrap_metrics.scad")
+    _assert_scad_ok(result, "dot_height, wrap, and metrics")
+    assert result.output_path.exists()
+    assert result.output_path.stat().st_size > 0
+
+
 def test_braille_unicode_conversion(
     openscad_runner: OpenSCADRunner,
     tmp_path: Path,

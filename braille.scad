@@ -88,7 +88,7 @@ module _braille_dot(radius,height,style)
     }
   if (style=="cone"){
     or = radius*1.1;
-    ir = or - height;
+    ir = max(0.05, or - height);
     down(.01)cyl(r1=or,r2=ir,h=height,chamfer2=min(.08, ir*0.8),chamfang2=40,anchor=BOT);
   }
   if (style=="cyl")
@@ -102,7 +102,7 @@ module _braille_dot(radius,height,style)
 // Synopsis: Create braille dots for a text string with transcription to contracted braille.
 // SynTags: Geom
 // Usage:
-//   braille(text, [size=], [style=], [method=], [use_caps=], [anchor=], [orient=], [spin=]) {ATTACHENTS};
+//   braille(text, [size=], [style=], [method=], [use_caps=], [dot_height=], [max_chars=], [line_spacing=], [anchor=], [orient=], [spin=]) {ATTACHENTS};
 // Description:
 //   Displays a row of braille characters.  The interpretation of the `text` argument depends on the specified `method`.
 //   If the `method` is "dots" then `text` is a list of numbers or text string numbers
@@ -128,6 +128,9 @@ module _braille_dot(radius,height,style)
 //   method = method for braille display, one of "en-us-g2", "en-us-g1", "de-g1", "unicode", or "dots".  Default: "en-us-g2"
 //   style = style for braille dots.  Default: "sphere".
 //   use_caps = whether to emit capitalization indicators.  Default: `false` for `"de-g1"`, `true` otherwise.
+//   dot_height = optional dot height override in mm (e.g. `0.6` per DIN 32976 / Marburg Medium).  Default: preset height from `size`.
+//   max_chars = optional maximum braille cells per line for automatic word wrapping.  Default: `undef` (single line unless `text` contains `\n`).
+//   line_spacing = optional center-to-center line spacing in mm for multi-line braille.  Default: preset line spacing from `size` (~10.16 mm).
 //   anchor = Translate so anchor point is at the origin (0,0,0).  Default: `CENTER`
 //   spin = Rotate this many degrees around the Z axis after anchor.  Default: 0
 //   orient = Vector to rotate top towards, after spin.  Default: `UP`
@@ -156,33 +159,96 @@ module _braille_dot(radius,height,style)
 //         position(FWD)braille("Middle line",anchor=BACK)
 //         position(FWD)braille("Last!",anchor=BACK);      
 //   }
-module braille(text,method="en-us-g2",size="small",style="sphere",use_caps,anchor,orient,spin)
+function _braille_wrap_words(words, max_chars, use_caps, i=0, cur="", lines=[]) =
+    i >= len(words) ? (cur == "" ? lines : concat(lines, [cur]))
+  : words[i] == "" ? _braille_wrap_words(words, max_chars, use_caps, i+1, cur, lines)
+  : cur == "" ? _braille_wrap_words(words, max_chars, use_caps, i+1, words[i], lines)
+  : let(candidate = str(cur, " ", words[i]))
+    len(braille_transcribe(candidate, use_caps=use_caps)) <= max_chars
+      ? _braille_wrap_words(words, max_chars, use_caps, i+1, candidate, lines)
+      : _braille_wrap_words(words, max_chars, use_caps, i+1, words[i], concat(lines, [cur]));
+
+// Function: braille_wrap()
+// Synopsis: Split text into lines respecting explicit newlines and optional max braille cells per line
+// Usage:
+//   lines = braille_wrap(text, [max_chars=], [use_caps=]);
+function braille_wrap(text, max_chars=undef, use_caps=true) =
+    assert(is_undef(max_chars) || (is_num(max_chars) && max_chars > 0), "max_chars must be a positive number")
+    let(raw_lines = str_split(text, "\n"))
+    is_undef(max_chars) ? raw_lines
+  : [for (rl = raw_lines)
+       each (rl == "" ? [""] : _braille_wrap_words(str_split(rl, " "), max_chars, use_caps))];
+
+function _braille_lines_for_method(text, method, eff_use_caps, max_chars) =
+    method == "dots" || method == "unicode"
+      ? let(all_dots = method == "dots" ? text : braille_unicode(text))
+        is_undef(max_chars) || len(all_dots) == 0 ? [all_dots]
+        : [for (s = [0 : max_chars : len(all_dots)-1])
+             [for (k = [s : min(s + max_chars - 1, len(all_dots)-1)]) all_dots[k]]]
+      : [for (ln = braille_wrap(text, max_chars=max_chars, use_caps=eff_use_caps))
+           braille_transcribe(ln, use_caps=eff_use_caps)];
+
+// Function: braille_metrics()
+// Synopsis: Compute [width_mm, height_mm, dot_height_mm, line_count] for a braille block
+// Usage:
+//   m = braille_metrics(text, [method=], [size=], [use_caps=], [dot_height=], [max_chars=], [line_spacing=]);
+function braille_metrics(text, method="en-us-g2", size="small", use_caps, dot_height, max_chars, line_spacing) =
+    let(
+      legal_methods = ["dots", "en-us-g1", "en-us-g2", "de-g1", "unicode"],
+      dummy0 = assert(in_list(method, legal_methods), str("method must be one of ",legal_methods))
+               assert(method!="dots" || is_list(text), "text must be a list of numbers or text strings with \"dots\" method")
+               assert(in_list(size,["small","large"]),"size must be \"small\" or \"large\"")
+               assert(is_undef(dot_height) || (is_num(dot_height) && dot_height > 0), "dot_height must be a positive number")
+               assert(is_undef(line_spacing) || (is_num(line_spacing) && line_spacing > 0), "line_spacing must be a positive number"),
+      ind = size=="small" ? 0 : 1,
+      eff_use_caps = is_undef(use_caps) ? (method != "de-g1") : use_caps,
+      braille_lines = _braille_lines_for_method(text, method, eff_use_caps, max_chars),
+      n_lines = len(braille_lines),
+      max_cells = n_lines == 0 ? 0 : max([for (bl = braille_lines) len(bl)]),
+      dot_h = is_undef(dot_height) ? _braille_height[ind]*INCH : dot_height,
+      line_sep = is_undef(line_spacing) ? _braille_line_sep[ind]*INCH : line_spacing,
+      total_w = max_cells * _braille_cell_sep[ind] * INCH,
+      total_h = (n_lines - 1) * line_sep + _braille_line_sep[ind] * INCH
+    )
+    [total_w, total_h, dot_h, n_lines];
+
+module braille(text,method="en-us-g2",size="small",style="sphere",use_caps,dot_height,max_chars,line_spacing,anchor,orient,spin)
 {
   legal_styles = ["cyl","cone","sphere"];
   legal_methods = ["dots", "en-us-g1", "en-us-g2", "de-g1", "unicode"];
   dummy0 = assert(in_list(method, legal_methods), str("method must be one of ",legal_methods))
-           assert(in_list(style,legal_styles), str("style \"",style,"\" must be one of ",legal_styles));
+           assert(in_list(style,legal_styles), str("style \"",style,"\" must be one of ",legal_styles))
+           assert(method!="dots" || is_list(text), "text must be a list of numbers or text strings with \"dots\" method")
+           assert(in_list(size,["small","large"]),"size must be \"small\" or \"large\"")
+           assert(is_undef(dot_height) || (is_num(dot_height) && dot_height > 0), "dot_height must be a positive number")
+           assert(is_undef(line_spacing) || (is_num(line_spacing) && line_spacing > 0), "line_spacing must be a positive number");
   eff_use_caps = is_undef(use_caps) ? (method != "de-g1") : use_caps;
-  braille = method=="dots" ? text
-          : method=="unicode" ? braille_unicode(text)
-          : braille_transcribe(text, use_caps=eff_use_caps);
-  dummy=  assert(method!="dots" || is_list(text), "text must be a list of numbers or text strings with \"dots\" method")
-          assert(in_list(size,["small","large"]),"size must be \"small\" or \"large\"");
+  braille_lines = _braille_lines_for_method(text, method, eff_use_caps, max_chars);
   ind = size=="small" ? 0 : 1;
+  n_lines = len(braille_lines);
+  max_cells = n_lines == 0 ? 0 : max([for (bl = braille_lines) len(bl)]);
+  dot_h = is_undef(dot_height) ? _braille_height[ind]*INCH : dot_height;
+  line_sep = is_undef(line_spacing) ? _braille_line_sep[ind]*INCH : line_spacing;
+  total_w = max_cells * _braille_cell_sep[ind] * INCH;
+  total_h = (n_lines - 1) * line_sep + _braille_line_sep[ind] * INCH;
   attachable(anchor=anchor,orient=orient,spin=spin,
-             size=[len(braille)*_braille_cell_sep[ind]*INCH, _braille_line_sep[ind]*INCH, _braille_height[ind]*INCH]){
-  down(_braille_height[ind]*INCH/2)
+             size=[total_w, total_h, dot_h]){
+  down(dot_h/2)
   back(_braille_dot_sep[ind]*INCH)
-  left(_braille_dot_sep[ind]/2*INCH+(len(braille)-1)*_braille_cell_sep[ind]/2*INCH)
-    for(i=[0:1:len(braille)-1])
-      if (braille[i] && braille[i]!="0") // skip if zero or empty string (space)
-        right(i*_braille_cell_sep[ind]*INCH)
-          for(ch=str(braille[i])){
-            assert(len(search(ch,"123456"))>0, str("Got invalid digit, \"",ch, "\", in braille dots."));
-            let(n=ord(ch)-ord("1"))
-            translate(_braille_dot_sep[ind]*INCH*[floor(n/3),-n%3])
-               _braille_dot(_braille_r[ind]*INCH, _braille_height[ind]*INCH,style);
-          }
+  left(_braille_dot_sep[ind]/2*INCH+(max_cells-1)*_braille_cell_sep[ind]/2*INCH)
+    for(li=[0:1:n_lines-1])
+      let(braille = braille_lines[li],
+          y_line = ((n_lines - 1) / 2 - li) * line_sep)
+      translate([0, y_line, 0])
+        for(i=[0:1:len(braille)-1])
+          if (braille[i] && braille[i]!="0") // skip if zero or empty string (space)
+            right(i*_braille_cell_sep[ind]*INCH)
+              for(ch=str(braille[i])){
+                assert(len(search(ch,"123456"))>0, str("Got invalid digit, \"",ch, "\", in braille dots."));
+                let(n=ord(ch)-ord("1"))
+                translate(_braille_dot_sep[ind]*INCH*[floor(n/3),-n%3])
+                   _braille_dot(_braille_r[ind]*INCH, dot_h, style);
+              }
   children();
   }
 }
